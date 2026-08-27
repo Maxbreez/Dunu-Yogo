@@ -1,0 +1,156 @@
+/* Fredoka matches the rounded bubble lettering on the bottle label — only
+   used for headings/wordmarks (font-display below), body text stays on the
+   system stack. Browser-side @import, not a build-time font loader, so a
+   blocked network just falls back quietly instead of failing the build.
+   Has to sit above @tailwind since @import needs to come first. */
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Warm cream neutrals instead of flat gray, to match the marble/cream
+       tones in the product photography. */
+    --background: 36 45% 97%;
+    --foreground: 222 35% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 35% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 35% 13%;
+
+    /* Brand red, sampled from the "DUNU" wordmark and bottle caps. */
+    --primary: 354 74% 46%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Fresh green for in-stock/positive states — "secondary" wasn't used
+       for anything else, so it's free to repurpose here. */
+    --secondary: 152 45% 94%;
+    --secondary-foreground: 152 55% 22%;
+
+    --muted: 30 25% 94%;
+    --muted-foreground: 30 10% 42%;
+
+    /* Soft red-tinted cream for hover states — warmer than plain gray. */
+    --accent: 354 55% 95%;
+    --accent-foreground: 354 60% 28%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 30 20% 88%;
+    --input: 30 20% 88%;
+    --ring: 354 74% 46%;
+
+    /* Brand navy from the "YOGO" half of the logo. --brand-navy is a fixed
+       dark "brand block" color (footer, CTA band) — doesn't flip in dark
+       mode since it's always meant to be a dark surface, not a page
+       background. --brand-navy-text is the adaptive version, for using the
+       same hue as plain text on the page background (header wordmark). */
+    --brand-navy: 217 62% 26%;
+    --brand-navy-foreground: 0 0% 100%;
+    --brand-navy-text: 217 62% 26%;
+
+    --chart-1: 354 74% 46%;
+    --chart-2: 217 62% 26%;
+    --chart-3: 152 45% 45%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+
+    /* Softer radius than shadcn's default, to match the rounded logo. */
+    --radius: 0.85rem;
+  }
+  .dark {
+    --background: 222 38% 8%;
+    --foreground: 36 20% 95%;
+    --card: 222 32% 11%;
+    --card-foreground: 36 20% 95%;
+    --popover: 222 32% 11%;
+    --popover-foreground: 36 20% 95%;
+
+    --primary: 354 78% 58%;
+    --primary-foreground: 222 38% 8%;
+
+    --secondary: 152 30% 16%;
+    --secondary-foreground: 152 55% 75%;
+
+    --muted: 222 25% 16%;
+    --muted-foreground: 30 12% 65%;
+
+    --accent: 354 35% 18%;
+    --accent-foreground: 354 70% 85%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 222 20% 20%;
+    --input: 222 20% 20%;
+    --ring: 354 78% 58%;
+
+    /* Kept dark, just a shade lighter than the page background — otherwise
+       the footer/CTA band goes pale and clashes with the rest of the theme. */
+    --brand-navy: 217 55% 22%;
+    --brand-navy-foreground: 0 0% 100%;
+    /* This one flips lighter since it's text on the page background, and a
+       dark navy wouldn't have enough contrast there. */
+    --brand-navy-text: 217 65% 70%;
+
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* Without this, native controls like <select> keep using the browser's
+     light chrome even on a dark page — the dropdown ends up light text on
+     white, invisible until you hover. This tells the browser which chrome
+     to actually use. */
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  ::selection {
+    background-color: hsl(var(--primary) / 0.25);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer utilities {
+  /* Heading/wordmark font — see the Fredoka @import above. Falls back to
+     Tailwind's own system stack. */
+  .font-display {
+    font-family:
+      "Fredoka",
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      "Segoe UI",
+      Roboto,
+      sans-serif;
+  }
+  /* Red-to-navy gradient text for hero/section headline accents. */
+  .text-gradient-brand {
+    background-image: linear-gradient(
+      90deg,
+      hsl(var(--primary)),
+      hsl(var(--brand-navy))
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+}
