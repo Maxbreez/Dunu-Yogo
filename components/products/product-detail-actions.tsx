@@ -97,7 +97,16 @@ export function ProductDetailActions({
                   type="button"
                   onClick={() => {
                     setSelectedSweetness(s);
-                    setSelectedSizeId(variants.find((v) => v.sweetness === s)?.id ?? null);
+                    // Keep the size that was already picked — only fall
+                    // back to the first one if it isn't offered under this
+                    // sweetness. Picking a size (below) already leaves
+                    // sweetness alone; this makes it work the other way too.
+                    const sameSize = variants.find(
+                      (v) => v.sweetness === s && v.size === selectedVariant?.size,
+                    );
+                    setSelectedSizeId(
+                      sameSize?.id ?? variants.find((v) => v.sweetness === s)?.id ?? null,
+                    );
                     setQuantity(1);
                   }}
                   className={cn(
