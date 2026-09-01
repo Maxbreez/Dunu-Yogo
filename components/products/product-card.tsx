@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { ProductImage } from "@/components/products/product-image";
 import { AddToCartButton } from "@/components/products/add-to-cart-button";
 import { formatCedis } from "@/lib/format";
-import { getDisplayPrice, hasAvailableVariant } from "@/lib/products-helpers";
+import { getDisplayPrice, getFlavorName, hasAvailableVariant } from "@/lib/products-helpers";
 import type { Product } from "@/lib/types";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -33,7 +33,7 @@ export function ProductCard({ product }: { product: Product }) {
             className="min-w-0 flex-1 hover:underline"
           >
             <h3 className="line-clamp-2 font-semibold leading-snug">
-              {product.name}
+              {getFlavorName(product.name)}
             </h3>
           </Link>
           <Badge variant={inStock ? "secondary" : "outline"} className="shrink-0">

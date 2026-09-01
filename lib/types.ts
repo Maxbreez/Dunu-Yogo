@@ -26,6 +26,9 @@ export type ProductVariant = {
   price: number;
   stock: number;
   is_available: boolean;
+  /** Size-specific photo, if set — falls back to the parent product's
+   * image_url on the storefront when null. */
+  image_url: string | null;
 };
 
 export type CartItem = {
@@ -55,7 +58,6 @@ export type OrderStatus =
 export type Order = {
   id: string;
   customer_name: string;
-  customer_email: string;
   customer_phone: string;
   delivery_address: string;
   total_amount: number;

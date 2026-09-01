@@ -2,10 +2,9 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 // Locked-down CSP + friends. A few things worth knowing if you touch this:
-// - 'unsafe-inline' is needed for now (next-themes' inline theme script,
-//   Next's hydration payload, Tailwind/React inline styles). Switching to a
-//   nonce-based policy would drop it but needs per-request wiring in
-//   proxy.ts, so leaving that for later.
+// - 'unsafe-inline' is needed for now (Next's hydration payload, Tailwind/
+//   React inline styles). Switching to a nonce-based policy would drop it
+//   but needs per-request wiring in proxy.ts, so leaving that for later.
 // - img-src is wide open (any https:) since admins can paste in any image
 //   URL for a product, not just Supabase Storage links.
 // - connect-src doesn't need Resend — that call is server-side only.

@@ -9,7 +9,7 @@ const PRODUCT_COLUMNS =
 
 // RLS on product_variants applies to this nested select too, same as a
 // direct query would — no extra filtering needed here.
-const PRODUCT_COLUMNS_WITH_VARIANTS = `${PRODUCT_COLUMNS}, product_variants(id, product_id, size, sweetness, price, stock, is_available)`;
+const PRODUCT_COLUMNS_WITH_VARIANTS = `${PRODUCT_COLUMNS}, product_variants(id, product_id, size, sweetness, price, stock, is_available, image_url)`;
 
 function toNumber(value: unknown): number {
   return typeof value === "string" ? parseFloat(value) : (value as number);
@@ -24,6 +24,7 @@ function toVariant(row: Record<string, unknown>): ProductVariant {
     price: toNumber(row.price),
     stock: Number(row.stock),
     is_available: Boolean(row.is_available),
+    image_url: (row.image_url as string | null) ?? null,
   };
 }
 

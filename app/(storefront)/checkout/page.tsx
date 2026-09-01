@@ -28,7 +28,6 @@ export default function CheckoutPage() {
 
   const [values, setValues] = useState<CheckoutFormValues>({
     name: "",
-    email: "",
     phone: "",
     address: "",
   });
@@ -86,7 +85,6 @@ export default function CheckoutPage() {
     // the wire, price/stock/total all get computed server-side.
     const { data, error: orderError } = await supabase.rpc("place_order", {
       p_customer_name: values.name.trim(),
-      p_customer_email: values.email.trim(),
       p_customer_phone: values.phone.trim(),
       p_delivery_address: values.address.trim(),
       p_items: items.map((item) => ({
@@ -113,17 +111,16 @@ export default function CheckoutPage() {
       total_amount: number;
     };
 
-    // Best-effort — the order's already placed either way, so don't let a
-    // failed notification hold up the confirmation screen.
-    try {
-      await fetch("/api/notify/new-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: order_id }),
-      });
-    } catch {
+    // Fire-and-forget, not awaited — the order's already placed either way,
+    // so there's no reason to make the customer sit through however long
+    // the admin email takes to send before they see their confirmation.
+    fetch("/api/notify/new-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId: order_id }),
+    }).catch(() => {
       // ignore
-    }
+    });
 
     const confirmationName = values.name.trim();
 
@@ -135,7 +132,7 @@ export default function CheckoutPage() {
     // it'd still be showing the last order's data with the submit button
     // stuck mid-spin.
     setSubmitting(false);
-    setValues({ name: "", email: "", phone: "", address: "" });
+    setValues({ name: "", phone: "", address: "" });
     setReceiptFile(null);
     setReceiptError(null);
     setErrors({});
@@ -171,22 +168,6 @@ export default function CheckoutPage() {
                     }
                   />
                 </FormField>
-                <FormField id="email" label="Email" error={errors.email}>
-                  <Input
-                    id="email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    value={values.email}
-                    onChange={(e) =>
-                      setValues((v) => ({ ...v, email: e.target.value }))
-                    }
-                  />
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    We&apos;ll email you when your order status changes.
-                  </p>
-                </FormField>
                 <FormField id="phone" label="Phone number" error={errors.phone}>
                   <Input
                     id="phone"
@@ -199,6 +180,10 @@ export default function CheckoutPage() {
                       setValues((v) => ({ ...v, phone: e.target.value }))
                     }
                   />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    You&apos;ll use this with your order number to track your
+                    order status later.
+                  </p>
                 </FormField>
                 <FormField
                   id="address"

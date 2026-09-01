@@ -7,10 +7,10 @@ import type { Order, OrderItem, Product, ProductVariant, Sweetness } from "@/lib
 
 const PRODUCT_COLUMNS =
   "id, name, description, price, image_url, category, stock, is_available, created_at";
-const PRODUCT_COLUMNS_WITH_VARIANTS = `${PRODUCT_COLUMNS}, product_variants(id, product_id, size, sweetness, price, stock, is_available)`;
+const PRODUCT_COLUMNS_WITH_VARIANTS = `${PRODUCT_COLUMNS}, product_variants(id, product_id, size, sweetness, price, stock, is_available, image_url)`;
 
 const ORDER_COLUMNS =
-  "id, customer_name, customer_email, customer_phone, delivery_address, total_amount, payment_method, payment_status, receipt_path, order_status, stock_restored, created_at";
+  "id, customer_name, customer_phone, delivery_address, total_amount, payment_method, payment_status, receipt_path, order_status, stock_restored, created_at";
 
 function toNumber(value: unknown): number {
   return typeof value === "string" ? parseFloat(value) : (value as number);
@@ -25,6 +25,7 @@ function toVariant(row: Record<string, unknown>): ProductVariant {
     price: toNumber(row.price),
     stock: Number(row.stock),
     is_available: Boolean(row.is_available),
+    image_url: (row.image_url as string | null) ?? null,
   };
 }
 
@@ -48,7 +49,6 @@ function toOrder(row: Record<string, unknown>): Order {
   return {
     id: row.id as string,
     customer_name: row.customer_name as string,
-    customer_email: row.customer_email as string,
     customer_phone: row.customer_phone as string,
     delivery_address: row.delivery_address as string,
     total_amount: toNumber(row.total_amount),

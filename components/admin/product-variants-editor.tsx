@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2, Loader2 } from "lucide-react";
+import { Plus, Trash2, Loader2, ImagePlus } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,86 @@ const SWEETNESS_OPTIONS: { value: Sweetness; label: string }[] = [
   { value: "unsweetened", label: "Unsweetened" },
 ];
 
+const VARIANT_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const VARIANT_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
 type EditableVariant = ProductVariant & { _dirty?: boolean };
+
+/** Small click-to-upload thumbnail for a variant's own photo — same
+ * product-images bucket as the parent product's, just a tighter layout to
+ * fit inline in a table row. */
+function VariantImageCell({
+  value,
+  onChange,
+}: {
+  value: string | null;
+  onChange: (url: string) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleFile = async (file: File | null) => {
+    if (!file) return;
+    setError(null);
+
+    if (!VARIANT_IMAGE_TYPES.includes(file.type)) {
+      setError("JPG, PNG or WebP only.");
+      return;
+    }
+    if (file.size > VARIANT_IMAGE_MAX_BYTES) {
+      setError("Max 5MB.");
+      return;
+    }
+
+    setUploading(true);
+    const supabase = createClient();
+    const ext = file.name.split(".").pop() || "jpg";
+    const path = `${crypto.randomUUID()}.${ext}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("product-images")
+      .upload(path, file, { contentType: file.type });
+
+    setUploading(false);
+    if (uploadError) {
+      setError("Upload failed.");
+      return;
+    }
+
+    const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+    onChange(data.publicUrl);
+  };
+
+  return (
+    <div className="flex flex-col gap-1">
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        disabled={uploading}
+        className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted"
+        aria-label="Change photo"
+      >
+        {uploading ? (
+          <Loader2 className="size-4 animate-spin text-muted-foreground" />
+        ) : value ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={value} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <ImagePlus className="size-4 text-muted-foreground" />
+        )}
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
+      />
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
+  );
+}
 
 /**
  * Add/edit/remove a product's size × sweetness variants without redoing
@@ -36,6 +115,7 @@ export function ProductVariantsEditor({
     sweetness: "none" as Sweetness,
     price: "",
     stock: "0",
+    imageUrl: null as string | null,
   });
   const [savingId, setSavingId] = useState<string | null>(null);
   const [addingRow, setAddingRow] = useState(false);
@@ -48,6 +128,16 @@ export function ProductVariantsEditor({
 
   const saveVariant = async (variant: EditableVariant) => {
     setError(null);
+
+    if (!Number.isFinite(variant.price) || variant.price < 0) {
+      setError(`Enter a valid price for the ${variant.size} option.`);
+      return;
+    }
+    if (!Number.isInteger(variant.stock) || variant.stock < 0) {
+      setError(`Enter a valid stock quantity for the ${variant.size} option.`);
+      return;
+    }
+
     setSavingId(variant.id);
     const supabase = createClient();
     const { error: updateError } = await supabase
@@ -56,6 +146,7 @@ export function ProductVariantsEditor({
         price: variant.price,
         stock: variant.stock,
         is_available: variant.is_available,
+        image_url: variant.image_url,
       })
       .eq("id", variant.id);
 
@@ -119,8 +210,9 @@ export function ProductVariantsEditor({
         price,
         stock,
         is_available: true,
+        image_url: newRow.imageUrl,
       })
-      .select("id, product_id, size, sweetness, price, stock, is_available")
+      .select("id, product_id, size, sweetness, price, stock, is_available, image_url")
       .single();
 
     setAddingRow(false);
@@ -134,7 +226,7 @@ export function ProductVariantsEditor({
     }
 
     setVariants((rows) => [...rows, data as ProductVariant]);
-    setNewRow({ size: "", sweetness: "none", price: "", stock: "0" });
+    setNewRow({ size: "", sweetness: "none", price: "", stock: "0", imageUrl: null });
     router.refresh();
   };
 
@@ -145,6 +237,7 @@ export function ProductVariantsEditor({
           <table className="w-full min-w-[520px] text-sm">
             <thead className="border-b bg-muted/50 text-left text-muted-foreground">
               <tr>
+                <th className="p-2 font-medium">Photo</th>
                 <th className="p-2 font-medium">Size</th>
                 <th className="p-2 font-medium">Sweetness</th>
                 <th className="p-2 font-medium">Price (GH₵)</th>
@@ -156,6 +249,12 @@ export function ProductVariantsEditor({
             <tbody>
               {variants.map((variant) => (
                 <tr key={variant.id} className="border-b last:border-b-0">
+                  <td className="p-2">
+                    <VariantImageCell
+                      value={variant.image_url}
+                      onChange={(url) => updateVariant(variant.id, { image_url: url })}
+                    />
+                  </td>
                   <td className="p-2 font-medium">{variant.size}</td>
                   <td className="p-2 text-muted-foreground">
                     {SWEETNESS_OPTIONS.find((o) => o.value === variant.sweetness)?.label}
@@ -228,6 +327,13 @@ export function ProductVariantsEditor({
       )}
 
       <div className="flex flex-wrap items-end gap-2 rounded-lg border border-dashed p-3">
+        <div className="grid gap-1">
+          <label className="text-xs text-muted-foreground">Photo</label>
+          <VariantImageCell
+            value={newRow.imageUrl}
+            onChange={(url) => setNewRow((r) => ({ ...r, imageUrl: url }))}
+          />
+        </div>
         <div className="grid gap-1">
           <label className="text-xs text-muted-foreground">Size</label>
           <Input

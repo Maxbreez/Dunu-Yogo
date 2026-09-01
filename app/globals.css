@@ -43,11 +43,10 @@
     --input: 30 20% 88%;
     --ring: 354 74% 46%;
 
-    /* Brand navy from the "YOGO" half of the logo. --brand-navy is a fixed
-       dark "brand block" color (footer, CTA band) — doesn't flip in dark
-       mode since it's always meant to be a dark surface, not a page
-       background. --brand-navy-text is the adaptive version, for using the
-       same hue as plain text on the page background (header wordmark). */
+    /* Brand navy from the "YOGO" half of the logo. Two names (-navy for a
+       dark surface like the footer/CTA band, -navy-text for the same hue as
+       plain text) for semantic clarity in the components that use them,
+       even though there's only one theme now so they share one value. */
     --brand-navy: 217 62% 26%;
     --brand-navy-foreground: 0 0% 100%;
     --brand-navy-text: 217 62% 26%;
@@ -61,47 +60,6 @@
     /* Softer radius than shadcn's default, to match the rounded logo. */
     --radius: 0.85rem;
   }
-  .dark {
-    --background: 222 38% 8%;
-    --foreground: 36 20% 95%;
-    --card: 222 32% 11%;
-    --card-foreground: 36 20% 95%;
-    --popover: 222 32% 11%;
-    --popover-foreground: 36 20% 95%;
-
-    --primary: 354 78% 58%;
-    --primary-foreground: 222 38% 8%;
-
-    --secondary: 152 30% 16%;
-    --secondary-foreground: 152 55% 75%;
-
-    --muted: 222 25% 16%;
-    --muted-foreground: 30 12% 65%;
-
-    --accent: 354 35% 18%;
-    --accent-foreground: 354 70% 85%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 222 20% 20%;
-    --input: 222 20% 20%;
-    --ring: 354 78% 58%;
-
-    /* Kept dark, just a shade lighter than the page background — otherwise
-       the footer/CTA band goes pale and clashes with the rest of the theme. */
-    --brand-navy: 217 55% 22%;
-    --brand-navy-foreground: 0 0% 100%;
-    /* This one flips lighter since it's text on the page background, and a
-       dark navy wouldn't have enough contrast there. */
-    --brand-navy-text: 217 65% 70%;
-
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-  }
 }
 
 @layer base {
@@ -111,15 +69,11 @@
   body {
     @apply bg-background text-foreground;
   }
-  /* Without this, native controls like <select> keep using the browser's
-     light chrome even on a dark page — the dropdown ends up light text on
-     white, invisible until you hover. This tells the browser which chrome
-     to actually use. */
+  /* Site is light-only — this tells the browser to use its light native
+     chrome for form controls (<select>'s dropdown, etc.) rather than
+     guessing from the OS setting. */
   :root {
     color-scheme: light;
-  }
-  .dark {
-    color-scheme: dark;
   }
   ::selection {
     background-color: hsl(var(--primary) / 0.25);

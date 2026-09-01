@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Milk } from "lucide-react";
-import { ThemeSwitcher } from "@/components/theme-switcher";
 import { CartLink } from "@/components/cart/cart-link";
 
 // No sign-in/sign-up here — checkout is guest-only, so customers never need
@@ -30,10 +29,15 @@ export function SiteHeader() {
           >
             Shop
           </Link>
+          <Link
+            href="/track"
+            className="transition-colors hover:text-primary"
+          >
+            Track Order
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
-          <ThemeSwitcher />
           <CartLink />
         </div>
       </div>

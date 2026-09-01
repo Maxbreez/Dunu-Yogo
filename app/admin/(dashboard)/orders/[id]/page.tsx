@@ -65,10 +65,6 @@ export default async function AdminOrderDetailPage({
                 <p className="font-medium">{order.customer_phone}</p>
               </div>
               <div className="sm:col-span-2">
-                <p className="text-muted-foreground">Email</p>
-                <p className="font-medium">{order.customer_email}</p>
-              </div>
-              <div className="sm:col-span-2">
                 <p className="text-muted-foreground">Delivery address</p>
                 <p className="font-medium">{order.delivery_address}</p>
               </div>

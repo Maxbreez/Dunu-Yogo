@@ -17,8 +17,8 @@ export function SiteFooter() {
             Dunu Yogo
           </Link>
           <p className="mt-3 text-sm text-brand-navy-foreground/70">
-            Small-batch, real-fruit yogurt made fresh in-house — no shortcuts,
-            no fillers, just good yogurt.
+            Small-batch, real-fruit yogurt made fresh in-house — no
+            shortcuts, just good yogurt.
           </p>
 
           <div className="mt-5 flex flex-col gap-2 text-sm text-brand-navy-foreground/80">
@@ -55,6 +55,12 @@ export function SiteFooter() {
               className="text-brand-navy-foreground/70 transition-colors hover:text-brand-navy-foreground"
             >
               Cart
+            </Link>
+            <Link
+              href="/track"
+              className="text-brand-navy-foreground/70 transition-colors hover:text-brand-navy-foreground"
+            >
+              Track Order
             </Link>
           </div>
         </div>

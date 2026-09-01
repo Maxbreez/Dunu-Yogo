@@ -10,7 +10,7 @@ dashboard to manage products and orders.
 - [Tailwind CSS](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com) components
 - [Supabase](https://supabase.com) — Postgres, Storage, and Auth (admin
   login only — customers check out as guests, no account needed)
-- [Resend](https://resend.com) for order email notifications
+- [Resend](https://resend.com) for the admin new-order email
 
 ## How checkout works
 
@@ -24,8 +24,9 @@ There's no payment gateway — this is built around manual Mobile Money:
    computing price/stock/total server-side from the real product data. The
    customer's input is never trusted for any of that.
 4. An admin reviews the receipt in `/admin/orders` and marks the payment
-   verified or rejected. Order/payment status updates email the customer;
-   a new order emails the admin.
+   verified or rejected. Placing an order emails the admin; the customer
+   checks their own order's progress at `/track` with their order number
+   and checkout phone number — no accounts, no customer emails.
 
 Delivery fees aren't collected online — a rider is booked per order and
 paid in cash on arrival, since the cost isn't known until then.
@@ -34,15 +35,15 @@ paid in cash on arrival, since the cost isn't known until then.
 
 ```
 app/
-  (storefront)/       # Home, products, cart, checkout
+  (storefront)/       # Home, products, cart, checkout, order tracking
   admin/               # Admin login + dashboard (products, orders)
-  api/notify/           # Order/status notification emails
-  auth/                  # Supabase Auth routes (used by admin login)
+  api/notify/           # New-order email to the admin
 components/
   products/            # Product cards, variant picker, add-to-cart
   checkout/              # Checkout form, receipt upload, order summary
-  admin/                  # Product/order management UI
-  ui/                      # shadcn/ui primitives
+  track/                  # Order tracking form + status display
+  admin/                   # Product/order management UI
+  ui/                       # shadcn/ui primitives
 lib/
   supabase/            # Browser/server/service-role Supabase clients
   cart/                  # Cart state (React context + localStorage)

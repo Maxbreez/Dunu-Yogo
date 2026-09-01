@@ -63,6 +63,11 @@ export function ProductForm({ product }: { product?: Product }) {
       return;
     }
 
+    // Reset before navigating away — Next can keep this exact form instance
+    // around and reuse it if you come back to this edit page shortly after
+    // (back button, or opening it again from the products list), and
+    // without this it'd still show a stuck, disabled "Saving…" button.
+    setSaving(false);
     router.push("/admin/products");
     router.refresh();
   };

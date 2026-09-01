@@ -16,20 +16,6 @@ import type { OrderStatus, PaymentStatus } from "@/lib/types";
 const selectClass =
   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground shadow-sm disabled:cursor-not-allowed disabled:opacity-50";
 
-// Best-effort — the status change is already saved either way, so don't
-// let a failed notification email hold up the admin UI.
-async function notifyStatusChange(orderId: string, field: "order_status" | "payment_status") {
-  try {
-    await fetch("/api/notify/order-status", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderId, field }),
-    });
-  } catch {
-    // ignore
-  }
-}
-
 export function OrderStatusControl({
   orderId,
   currentStatus,
@@ -62,7 +48,6 @@ export function OrderStatusControl({
     }
 
     setStatus(next);
-    await notifyStatusChange(orderId, "order_status");
     router.refresh(); // keeps stock_restored / other displayed fields in sync
   };
 
@@ -123,7 +108,6 @@ export function PaymentStatusControl({
     }
 
     setStatus(next);
-    await notifyStatusChange(orderId, "payment_status");
     router.refresh();
   };
 

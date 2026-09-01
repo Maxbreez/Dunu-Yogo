@@ -1,11 +1,11 @@
-import { Leaf, Timer, Sparkles } from "lucide-react";
+import { SlidersHorizontal, Timer, Sparkles } from "lucide-react";
 
 const REASONS = [
   {
-    icon: Leaf,
-    title: "Real ingredients",
+    icon: SlidersHorizontal,
+    title: "Flexibility",
     description:
-      "Real fruit and live cultures — no artificial flavors, no fillers.",
+      "Every flavor can be made sweetened or unsweetened, to match your preference.",
     accent: "bg-primary/10 text-primary",
   },
   {

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { sendAdminOrderEmail } from "@/lib/notifications/email";
+import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 
 /**
  * Fired by the checkout page right after place_order() succeeds. Only takes
@@ -15,6 +16,13 @@ import { sendAdminOrderEmail } from "@/lib/notifications/email";
  * atomically instead of check-then-act, which a replay could race).
  */
 export async function POST(request: NextRequest) {
+  // A real checkout only calls this once — this just caps how cheaply
+  // someone could hammer it with garbage order ids (each one's already a
+  // harmless no-op below, but no reason to leave it uncapped).
+  if (isRateLimited(`notify-new-order:${getClientIp(request)}`, 20, 60_000)) {
+    return NextResponse.json({ error: "Too many requests." }, { status: 429 });
+  }
+
   let orderId: string | undefined;
   try {
     ({ orderId } = await request.json());

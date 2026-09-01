@@ -4,7 +4,7 @@ import { ShieldCheck, Sparkles, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const TRUST_POINTS = [
-  { icon: Sparkles, label: "100% real fruit" },
+  { icon: Sparkles, label: "Tasty and creamy" },
   { icon: ShieldCheck, label: "Made fresh daily" },
   { icon: Truck, label: "Delivered to your door" },
 ];

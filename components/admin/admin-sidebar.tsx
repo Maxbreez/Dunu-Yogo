@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { LayoutDashboard, Package, ClipboardList, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AdminLogoutButton } from "@/components/admin/admin-logout-button";
-import { ThemeSwitcher } from "@/components/theme-switcher";
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -18,11 +17,10 @@ export function AdminSidebar() {
 
   return (
     <aside className="border-b bg-card md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
-      <div className="flex items-center justify-between p-4">
+      <div className="p-4">
         <Link href="/admin" className="font-bold">
           Dunu Yogo <span className="text-muted-foreground">Admin</span>
         </Link>
-        <ThemeSwitcher />
       </div>
 
       <nav className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-1 md:flex-col md:overflow-visible">

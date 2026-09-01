@@ -1,6 +1,5 @@
 export type CheckoutFormValues = {
   name: string;
-  email: string;
   phone: string;
   address: string;
 };
@@ -10,9 +9,6 @@ export type CheckoutFormErrors = Partial<Record<keyof CheckoutFormValues, string
 /** Accepts 0XXXXXXXXX or +233/233 XXXXXXXXX Ghana-style mobile numbers. */
 const GHANA_PHONE_PATTERN = /^(?:\+233|233|0)\d{9}$/;
 
-/** Kept simple on purpose — matches the same loose check place_order() does. */
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export function validateCheckoutForm(values: CheckoutFormValues): CheckoutFormErrors {
   const errors: CheckoutFormErrors = {};
 
@@ -21,13 +17,6 @@ export function validateCheckoutForm(values: CheckoutFormValues): CheckoutFormEr
     errors.name = "Full name is required.";
   } else if (name.length < 2) {
     errors.name = "Enter your full name.";
-  }
-
-  const email = values.email.trim();
-  if (!email) {
-    errors.email = "Email is required, so we can send you order updates.";
-  } else if (!EMAIL_PATTERN.test(email)) {
-    errors.email = "Enter a valid email address.";
   }
 
   const phone = values.phone.trim();

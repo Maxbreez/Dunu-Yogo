@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/products/quantity-stepper";
 import { useCart } from "@/lib/cart/cart-context";
 import { useToast } from "@/components/toast/toast-provider";
 import { formatCedis } from "@/lib/format";
+import { sortVariantsBySize } from "@/lib/products-helpers";
 import { cn } from "@/lib/utils";
 import type { Product, ProductVariant, Sweetness } from "@/lib/types";
 
@@ -22,14 +23,24 @@ function variantName(product: Product, variant: ProductVariant) {
   return `${product.name} — ${variant.size}${sweetnessSuffix}`;
 }
 
-export function ProductDetailActions({ product }: { product: Product }) {
+export function ProductDetailActions({
+  product,
+  onVariantChange,
+}: {
+  product: Product;
+  /** Fired on mount and whenever the selected size/sweetness changes — lets
+   * a parent swap the displayed photo to match (e.g. a 2L jug shot). */
+  onVariantChange?: (variant: ProductVariant | null) => void;
+}) {
   const { addItem } = useCart();
   const showToast = useToast();
   const [quantity, setQuantity] = useState(1);
 
-  // `product.variants ?? []` inline would be a new array reference every
-  // render, breaking the useMemo deps below.
-  const variants = useMemo(() => product.variants ?? [], [product.variants]);
+  // Smallest size first (300ml, 1L, 2L, ...), not DB insertion order.
+  const variants = useMemo(
+    () => sortVariantsBySize(product.variants ?? []),
+    [product.variants],
+  );
   const hasVariants = variants.length > 0;
 
   // Distinct sweetness options actually offered, in a sensible order.
@@ -58,6 +69,10 @@ export function ProductDetailActions({ product }: { product: Product }) {
 
   const selectedVariant: ProductVariant | undefined =
     sizesForSweetness.find((v) => v.id === selectedSizeId) ?? sizesForSweetness[0];
+
+  useEffect(() => {
+    onVariantChange?.(selectedVariant ?? null);
+  }, [selectedVariant, onVariantChange]);
 
   if (hasVariants) {
     if (!selectedVariant) {
