@@ -37,10 +37,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# netlify — includes its own build cache mirror of .next/cache, which can
+# carry literal env var values Turbopack's persistent cache captured
+.netlify
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
 
-# editor/agent tooling notes — local only
-CLAUDE.md
-AGENTS.md
