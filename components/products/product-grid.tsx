@@ -19,9 +19,18 @@ export function ProductGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    // Flex-wrap, not a plain grid — a grid leaves a half-empty last row
+    // jammed against the left edge (e.g. one lone flavor left in a
+    // category); justify-center here centers it instead. The widths below
+    // just reproduce the same 2/3/4-column breakpoints a grid would give.
+    <div className="flex flex-wrap justify-center gap-4">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <div
+          key={product.id}
+          className="w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.667rem)] lg:w-[calc(25%-0.75rem)]"
+        >
+          <ProductCard product={product} />
+        </div>
       ))}
     </div>
   );

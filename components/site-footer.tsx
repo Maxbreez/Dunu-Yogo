@@ -17,8 +17,7 @@ export function SiteFooter() {
             Dunu Yogo
           </Link>
           <p className="mt-3 text-sm text-brand-navy-foreground/70">
-            Small-batch, real-fruit yogurt made fresh in-house — no
-            shortcuts, just good yogurt.
+            Small-batch yogurt — no shortcuts, just good yogurt.
           </p>
 
           <div className="mt-5 flex flex-col gap-2 text-sm text-brand-navy-foreground/80">

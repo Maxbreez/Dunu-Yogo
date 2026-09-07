@@ -10,7 +10,7 @@ const defaultUrl = process.env.VERCEL_URL
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
   title: "Dunu Yogo",
-  description: "Small-batch, real-fruit yogurt made fresh and shipped to your door.",
+  description: "Small-batch, creamy yogurt made fresh and shipped to your door.",
 };
 
 export default function RootLayout({

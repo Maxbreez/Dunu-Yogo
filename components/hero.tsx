@@ -34,8 +34,8 @@ export function Hero() {
           </h1>
 
           <p className="max-w-md text-lg text-muted-foreground">
-            Real fruit, real cultures, no shortcuts. Fresh yogurt made in
-            small batches and delivered straight to your door.
+            Pure, creamy, high protein, and spoon-licking yogurt freshly
+            made. Can be tailored to suit customer preference.
           </p>
 
           <div className="flex flex-col gap-3 sm:flex-row">
